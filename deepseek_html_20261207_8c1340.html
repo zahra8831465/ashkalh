@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعت عقربه‌ای پاستیلی</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 50%, #c2f0fc 100%);
+    background-size: 300% 300%;
+    animation: bgShift 18s ease infinite;
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* حباب‌های پاستیلی پس‌زمینه */
+  .bubble {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.45;
+    pointer-events: none;
+    animation: float 12s ease-in-out infinite;
+  }
+  .b1 { width: 160px; height: 160px; background: #ffd6e8; top: 8%;  left: 6%;  animation-delay: 0s; }
+  .b2 { width: 110px; height: 110px; background: #c9f7f5; top: 65%; left: 12%; animation-delay: 3s; }
+  .b3 { width: 140px; height: 140px; background: #fff3c4; top: 15%; right: 8%; animation-delay: 6s; }
+  .b4 { width: 90px;  height: 90px;  background: #e0d4ff; top: 70%; right: 14%; animation-delay: 2s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-28px) scale(1.08); }
+  }
+
+  /* قاب ساعت */
+  .clock-wrapper {
+    position: relative;
+    z-index: 2;
+  }
+
+  .clock {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fdf6ff 35%, #e8f1ff 100%);
+    box-shadow:
+      0 22px 55px rgba(160, 130, 200, 0.35),
+      0 8px 18px rgba(120, 150, 220, 0.25),
+      inset 0 -8px 18px rgba(200, 180, 230, 0.35),
+      inset 0 8px 18px rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clock::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 2px dashed rgba(190, 160, 230, 0.45);
+  }
+
+  .clock::after {
+    content: '';
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.6), transparent 65%);
+    pointer-events: none;
+  }
+
+  /* اعداد */
+  .number {
+    position: absolute;
+    font-size: 20px;
+    font-weight: 700;
+    color: #8a6fb0;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+    transform: translate(-50%, -50%);
+    user-select: none;
+  }
+
+  .number.small {
+    font-size: 15px;
+    font-weight: 600;
+    color: #a99bc4;
+  }
+
+  /* خطوط دقیقه */
+  .tick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(#d9c8f0, #c3b0e6);
+    transform-origin: 50% 0;
+  }
+  .tick.major {
+    width: 4px;
+    height: 16px;
+    background: linear-gradient(#b79ce0, #9d7fd0);
+  }
+
+  /* عقربه‌ها */
+  .hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 10px 10px 4px 4px;
+    z-index: 5;
+  }
+
+  .hand.hour {
+    width: 8px;
+    height: 78px;
+    margin-left: -4px;
+    background: linear-gradient(to top, #b48ee0, #8a6fb0);
+    box-shadow: 0 0 10px rgba(160, 120, 220, 0.5);
+  }
+
+  .hand.minute {
+    width: 6px;
+    height: 110px;
+    margin-left: -3px;
+    background: linear-gradient(to top, #f7a8c8, #e87ba8);
+    box-shadow: 0 0 10px rgba(240, 140, 180, 0.55);
+  }
+
+  .hand.second {
+    width: 2.5px;
+    height: 128px;
+    margin-left: -1.25px;
+    background: linear-gradient(to top, #6ad4c4, #2fb8a6);
+    box-shadow: 0 0 10px rgba(80, 210, 190, 0.7);
+    z-index: 6;
+  }
+
+  .second-tail {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 2.5px;
+    height: 26px;
+    margin-left: -1.25px;
+    background: #2fb8a6;
+    border-radius: 4px;
+  }
+
+  /* مرکز ساعت */
+  .center-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, #e6c9f5 45%, #9d7fd0 100%);
+    box-shadow: 0 3px 10px rgba(140, 100, 190, 0.55), inset 0 -2px 5px rgba(120, 90, 170, 0.4);
+    z-index: 7;
+  }
+
+  .center-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: #6ad4c4;
+    box-shadow: 0 0 8px #6ad4c4;
+  }
+
+  /* کارت دیجیتال */
+  .digital-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 34px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    box-shadow:
+      0 12px 32px rgba(150, 130, 200, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .digital-time {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #7a5fa0;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .digital-date {
+    font-size: 15px;
+    font-weight: 600;
+    color: #8a76ad;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .digital-date .day {
+    color: #e87ba8;
+  }
+
+  /* ریسپانسیو */
+  @media (max-width: 420px) {
+    .clock { width: 270px; height: 270px; }
+    .hand.hour   { height: 64px; width: 7px; margin-left: -3.5px; }
+    .hand.minute { height: 92px; width: 5px; margin-left: -2.5px; }
+    .hand.second { height: 108px; }
+    .second-tail { height: 22px; }
+    .number { font-size: 17px; }
+    .number.small { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- حباب‌های تزئینی -->
+  <div class="bubble b1"></div>
+  <div class="bubble b2"></div>
+  <div class="bubble b3"></div>
+  <div class="bubble b4"></div>
+
+  <!-- ساعت -->
+  <div class="clock-wrapper">
+    <div class="clock" id="clock">
+      <!-- اعداد و خطوط با JS ساخته می‌شوند -->
+      <div class="hand hour"   id="hourHand"></div>
+      <div class="hand minute" id="minuteHand"></div>
+      <div class="hand second" id="secondHand">
+        <div class="second-tail"></div>
+      </div>
+      <div class="center-dot"></div>
+    </div>
+  </div>
+
+  <!-- کارت دیجیتال -->
+  <div class="digital-card">
+    <div class="digital-time" id="digitalTime">00:00:00</div>
+    <div class="digital-date">
+      <span class="day" id="weekday">—</span>
+      <span id="shamsiDate">—</span>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const clock      = document.getElementById('clock');
+  const hourHand   = document.getElementById('hourHand');
+  const minuteHand = document.getElementById('minuteHand');
+  const secondHand = document.getElementById('secondHand');
+  const digitalTime = document.getElementById('digitalTime');
+  const shamsiDate  = document.getElementById('shamsiDate');
+  const weekdayEl   = document.getElementById('weekday');
+
+  /* ---------- ساخت صفحه ساعت (اعداد و خطوط) ---------- */
+  const radius = clock.clientWidth / 2; // در لحظه ساخت
+  const size = 320; // اندازه پایه برای محاسبات موقعیت
+
+  function buildFace() {
+    const w = clock.clientWidth;
+    const r = w / 2;
+    const numRadius = r - (w * 0.115); // فاصله اعداد از مرکز
+
+    // خطوط دقیقه و ساعت
+    for (let i = 0; i < 60; i++) {
+      const angle = (i * 6) * Math.PI / 180;
+      const isMajor = i % 5 === 0;
+      const tick = document.createElement('div');
+      tick.className = 'tick' + (isMajor ? ' major' : '');
+      const len = isMajor ? (w * 0.05) : (w * 0.03);
+      // موقعیت خط: چرخش حول مرکز
+      tick.style.transform = `rotate(${i * 6}deg) translateY(${-(r - len - 14)}px)`;
+      // اصلاح: از مرکز شروع شود
+      tick.style.left = '50%';
+      tick.style.top = '14px';
+      tick.style.transformOrigin = '50% ' + (r - 14) + 'px';
+      tick.style.transform = `rotate(${i * 6}deg)`;
+      tick.style.height = len + 'px';
+      tick.style.display = 'none'; // برای جلوگیری از دوبارگی، از روش زیر استفاده می‌کنیم
+      clock.appendChild(tick);
+    }
+  }
+
+  // روش تمیزتر: خطوط را با rotate حول مرکز می‌سازیم
+  function buildTicksAndNumbers() {
+    // پاک کردن قبلی‌ها (به جز عقربه‌ها و نقطه مرکز)
+    clock.querySelectorAll('.tick, .number').forEach(el => el.remove());
+
+    const w = clock.clientWidth;
+    const r = w / 2;
+
+    // خطوط
+    for (let i = 0; i < 60; i++) {
+      const isMajor = i % 5 === 0;
+      const tick = document.createElement('div');
+      tick.className = 'tick' + (isMajor ? ' major' : '');
+      const len = isMajor ? Math.max(12, w * 0.05) : Math.max(7, w * 0.025);
+      const offset = isMajor ? 16 : 18; // فاصله از لبه
+
+      tick.style.left = '50%';
+      tick.style.top = '50%';
+      tick.style.width = isMajor ? '4px' : '3px';
+      tick.style.height = len + 'px';
+      tick.style.marginLeft = isMajor ? '-2px' : '-1.5px';
+      // چرخش و انتقال به سمت لبه
+      tick.style.transform = `rotate(${i * 6}deg) translateY(${-(r - offset - len/2)}px)`;
+      tick.style.transformOrigin = '50% 50%';
+      clock.appendChild(tick);
+    }
+
+    // اعداد ۱۲ و ۳ و ۶ و ۹ (و اعداد کوچک‌تر برای بقیه)
+    const numbers = [
+      { n: 12, major: true },
+      { n: 1,  major: false }, { n: 2,  major: false }, { n: 3,  major: true },
+      { n: 4,  major: false }, { n: 5,  major: false }, { n: 6,  major: true },
+      { n: 7,  major: false }, { n: 8,  major: false }, { n: 9,  major: true },
+      { n: 10, major: false }, { n: 11, major: false }
+    ];
+
+    const numRadius = r - Math.max(52, w * 0.17);
+
+    numbers.forEach(({ n, major }) => {
+      const angle = (n * 30 - 90) * Math.PI / 180; // ۱۲ در بالا
+      const x = r + numRadius * Math.cos(angle);
+      const y = r + numRadius * Math.sin(angle);
+
+      const el = document.createElement('div');
+      el.className = 'number' + (major ? '' : ' small');
+      el.textContent = n;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      // اعداد فارسی
+      el.textContent = toPersianDigits(n);
+      clock.appendChild(el);
+    });
+  }
+
+  function toPersianDigits(num) {
+    const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    return String(num).replace(/\d/g, d => fa[d]);
+  }
+
+  /* ---------- تبدیل تاریخ میلادی به شمسی ---------- */
+  function toJalali(gy, gm, gd) {
+    const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100)
+             + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) {
+      jy += Math.floor((days - 1) / 365);
+      days = (days - 1) % 365;
+    }
+    const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return { jy, jm, jd };
+  }
+
+  const jalaliMonths = [
+    'فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور',
+    'مهر','آبان','آذر','دی','بهمن','اسفند'
+  ];
+
+  const weekDays = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+
+  /* ---------- به‌روزرسانی ساعت ---------- */
+  function updateClock() {
+    const now = new Date();
+
+    const ms   = now.getMilliseconds();
+    const sec  = now.getSeconds() + ms / 1000;
+    const min  = now.getMinutes() + sec / 60;
+    const hour = (now.getHours() % 12) + min / 60;
+
+    // زاویه‌ها (۰ درجه = ساعت ۱۲)
+    const secDeg  = sec * 6;
+    const minDeg  = min * 6;
+    const hourDeg = hour * 30;
+
+    secondHand.style.transform = `rotate(${secDeg}deg)`;
+    minuteHand.style.transform = `rotate(${minDeg}deg)`;
+    hourHand.style.transform   = `rotate(${hourDeg}deg)`;
+
+    // زمان دیجیتال
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    digitalTime.textContent = `${toPersianDigits(hh)}:${toPersianDigits(mm)}:${toPersianDigits(ss)}`;
+
+    // تاریخ شمسی
+    const j = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    shamsiDate.textContent = `${toPersianDigits(j.jd)} ${jalaliMonths[j.jm - 1]} ${toPersianDigits(j.jy)}`;
+
+    // روز هفته (getDay: 0=یکشنبه ... 6=شنبه)
+    weekdayEl.textContent = weekDays[now.getDay()];
+
+    requestAnimationFrame(updateClock);
+  }
+
+  /* ---------- شروع ---------- */
+  buildTicksAndNumbers();
+
+  // بازسازی در صورت تغییر اندازه
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildTicksAndNumbers, 200);
+  });
+
+  updateClock();
+})();
+</script>
+</body>
+</html>
