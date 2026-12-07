@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Geometric Shapes - Draw, Move, Resize & Learn</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9e7b2 0%, #f5d0a9 100%);
+            font-family: 'Comic Sans MS', 'Segoe UI', 'Tahoma', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .game-container {
+            background: #fff9e6;
+            border-radius: 60px 60px 40px 40px;
+            padding: 25px 25px 30px;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.7);
+            border: 5px solid #fbcb7b;
+            max-width: 1050px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.8rem;
+            color: #5e3a1a;
+            text-shadow: 3px 3px 0 #ffd78c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        h1 span { font-size: 1.8rem; }
+
+        .tutorial-bar {
+            background: #d4edda;
+            border: 3px solid #7ec27e;
+            border-radius: 25px;
+            padding: 8px 16px;
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            color: #1e4620;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px 14px;
+            font-weight: bold;
+        }
+
+        .tutorial-bar .step {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 2px solid #a8d5a8;
+        }
+
+        .tutorial-bar .step .num {
+            background: #7ec27e;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .learn-box {
+            background: #e8f4fd;
+            border: 3px dashed #7ab8e0;
+            border-radius: 25px;
+            padding: 10px 14px;
+            margin: 0 0 12px 0;
+            font-size: 0.9rem;
+            color: #1a4a6e;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px 10px;
+        }
+
+        .learn-box .shape-word {
+            background: white;
+            padding: 3px 12px;
+            border-radius: 20px;
+            border: 2px solid #7ab8e0;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 5px 0 10px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 6px #fdebc8, 0 12px 25px rgba(0, 0, 0, 0.15);
+            background: white;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background-color: #fef9ef;
+            cursor: grab;
+            border-radius: 25px;
+            touch-action: none;
+        }
+
+        canvas:active { cursor: grabbing; }
+
+        .mode-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #4a2e0e;
+            border: 2px solid #f0c27b;
+            pointer-events: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .size-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #7a4f0e;
+            border: 2px solid #ffd166;
+            pointer-events: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .size-hint.visible { display: block; }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .shape-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 6px;
+            background: #fff5e0;
+            border-radius: 25px;
+            border: 2px solid #f0dbb0;
+        }
+
+        .shape-btn {
+            background: #ffe5a3;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #4a2e0e;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b98a4b, 0 5px 8px rgba(0,0,0,0.1);
+            transition: transform 0.06s, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 100px;
+            border: 2px solid #f0c27b;
+            line-height: 1;
+        }
+
+        .shape-btn:hover { background: #ffedb8; }
+        .shape-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #b98a4b, 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .shape-btn.active-shape {
+            background: #ffc96b;
+            border: 3px solid #a86b1e;
+            box-shadow: 0 3px 0 #8a5a1a, 0 0 0 3px #fff3d1;
+            transform: scale(1.04);
+        }
+
+        .shape-btn span { font-size: 1.3rem; }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: #ffb882;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #3d2b13;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b17136, 0 7px 12px rgba(0,0,0,0.1);
+            transition: transform 0.06s, box-shadow 0.1s, background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #eaa76b;
+        }
+
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #b17136, 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .action-btn.active-mode {
+            background: #a8e6a8;
+            border-color: #6cb86c;
+            box-shadow: 0 4px 0 #5a9a5a, 0 0 0 3px #e0f5e0;
+        }
+
+        .sound-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #e2f0d9;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 1rem;
+            color: #2e5c1e;
+            border: 2px solid #9bc48b;
+        }
+
+        .feedback-bubble {
+            display: inline-block;
+            background: #fff3cd;
+            border: 3px solid #ffd166;
+            border-radius: 25px;
+            padding: 8px 20px;
+            margin-top: 4px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #7a4f0e;
+            transition: all 0.2s;
+            min-height: 46px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 700px) {
+            .game-container { padding: 18px 12px 25px; border-radius: 45px 45px 30px 30px; }
+            h1 { font-size: 1.4rem; }
+            .shape-btn { padding: 8px 10px; font-size: 0.9rem; min-width: 78px; gap: 4px; }
+            .shape-btn span { font-size: 1.1rem; }
+            .action-btn { padding: 10px 14px; font-size: 0.95rem; }
+            .tutorial-bar { font-size: 0.85rem; padding: 6px 10px; }
+            .feedback-bubble { font-size: 1rem; padding: 6px 14px; }
+            .mode-badge { font-size: 0.75rem; padding: 4px 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .shape-btn { min-width: 62px; font-size: 0.8rem; padding: 6px 8px; }
+            .shape-btn span { font-size: 1rem; }
+            .action-btn { padding: 9px 12px; font-size: 0.9rem; }
+            .tutorial-bar { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>
+            <span>📐</span> Geometric Shapes <span>🎨</span>
+        </h1>
+
+        <!-- Tutorial Bar -->
+        <div class="tutorial-bar">
+            <span class="step"><span class="num">1</span> 👆 Pick a shape</span>
+            <span class="step"><span class="num">2</span> 🎯 Tap canvas to draw</span>
+            <span class="step"><span class="num">3</span> ✋ Drag to move</span>
+            <span class="step"><span class="num">4</span> 🔍 Drag handle to resize</span>
+        </div>
+
+        <!-- Learning Guide -->
+        <div class="learn-box" id="learnBox"></div>
+
+        <div class="canvas-wrapper">
+            <canvas id="myCanvas" width="800" height="500"></canvas>
+            <div class="mode-badge" id="modeBadge">✏️ Draw Mode</div>
+            <div class="size-hint" id="sizeHint">🔍 Drag the handle to resize!</div>
+        </div>
+
+        <div class="feedback-bubble" id="feedbackBubble">
+            👆 Pick a shape, then tap the canvas!
+        </div>
+
+        <div class="controls">
+            <div class="shape-buttons" id="shapeButtonsContainer"></div>
+            <div class="action-buttons">
+                <button class="action-btn" id="modeToggleBtn" title="Switch between Draw and Move/Resize">✏️ Draw Mode</button>
+                <button class="action-btn" id="undoBtn" title="Undo last shape">↩️ Undo</button>
+                <button class="action-btn" id="clearBtn" title="Clear everything">🧽 Clear</button>
+                <button class="action-btn" id="soundToggleBtn">🔊 Sound</button>
+                <div class="sound-indicator" id="soundIndicator">
+                    <span>🎵</span> Sound ON
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('myCanvas');
+            const ctx = canvas.getContext('2d');
+            const feedbackBubble = document.getElementById('feedbackBubble');
+            const learnBox = document.getElementById('learnBox');
+            const shapeButtonsContainer = document.getElementById('shapeButtonsContainer');
+            const modeBadge = document.getElementById('modeBadge');
+            const modeToggleBtn = document.getElementById('modeToggleBtn');
+            const undoBtn = document.getElementById('undoBtn');
+            const sizeHint = document.getElementById('sizeHint');
+
+            const colors = [
+                '#FF6B6B', '#4ECDC4', '#FFD166', '#6A0572', '#FF9F1C',
+                '#2EC4B6', '#E71D36', '#9C89B8', '#F4A261', '#3A86FF',
+                '#FF85A1', '#B5E48C', '#FDE24F', '#00BBF9', '#F15BB5'
+            ];
+            function getRandomColor() {
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            // RoundRect polyfill
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                    if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+                    this.beginPath();
+                    this.moveTo(x + r.tl, y);
+                    this.lineTo(x + w - r.tr, y);
+                    this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+                    this.lineTo(x + w, y + h - r.br);
+                    this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+                    this.lineTo(x + r.bl, y + h);
+                    this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+                    this.lineTo(x, y + r.tl);
+                    this.quadraticCurveTo(x, y, x + r.tl, y);
+                    this.closePath();
+                    return this;
+                };
+            }
+
+            // ---------- Sound ----------
+            let soundEnabled = true;
+            const soundIndicator = document.getElementById('soundIndicator');
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            let audioCtx = null;
+
+            function initAudio() {
+                if (!audioCtx) {
+                    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+                }
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            }
+
+            function playPopSound() {
+                if (!soundEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const o1 = audioCtx.createOscillator();
+                const o2 = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o1.type = 'sine'; o2.type = 'triangle';
+                o1.frequency.setValueAtTime(880, now);
+                o2.frequency.setValueAtTime(1320, now);
+                g.gain.setValueAtTime(0.2, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                o1.connect(g); o2.connect(g);
+                g.connect(audioCtx.destination);
+                o1.start(now); o2.start(now);
+                o1.stop(now + 0.3); o2.stop(now + 0.3);
+            }
+
+            function playPickSound() {
+                if (!soundEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(520, now);
+                o.frequency.linearRampToValueAtTime(780, now + 0.08);
+                g.gain.setValueAtTime(0.15, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(now); o.stop(now + 0.15);
+            }
+
+            function playResizeSound() {
+                if (!soundEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = 'square';
+                o.frequency.setValueAtTime(400, now);
+                o.frequency.linearRampToValueAtTime(600, now + 0.06);
+                g.gain.setValueAtTime(0.08, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(now); o.stop(now + 0.1);
+            }
+
+            function playClearSound() {
+                if (!soundEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = 'sawtooth';
+                o.frequency.setValueAtTime(600, now);
+                o.frequency.exponentialRampToValueAtTime(200, now + 0.25);
+                g.gain.setValueAtTime(0.15, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(now); o.stop(now + 0.3);
+            }
+
+            function playToggleSound() {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(1000, now);
+                o.frequency.setValueAtTime(800, now + 0.1);
+                g.gain.setValueAtTime(0.15, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(now); o.stop(now + 0.2);
+            }
+
+            function speakName(name) {
+                if (!soundEnabled) return;
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(name);
+                    u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.2; u.volume = 1;
+                    window.speechSynthesis.speak(u);
+                }
+            }
+
+            function updateSoundIndicator() {
+                if (soundEnabled) {
+                    soundIndicator.innerHTML = '<span>🎵</span> Sound ON';
+                    soundIndicator.style.background = '#e2f0d9';
+                    soundIndicator.style.color = '#2e5c1e';
+                    soundIndicator.style.borderColor = '#9bc48b';
+                    soundToggleBtn.innerHTML = '🔊 Sound';
+                } else {
+                    soundIndicator.innerHTML = '<span>🔇</span> Sound OFF';
+                    soundIndicator.style.background = '#f0d9d9';
+                    soundIndicator.style.color = '#5c1e1e';
+                    soundIndicator.style.borderColor = '#c48b8b';
+                    soundToggleBtn.innerHTML = '🔇 Sound';
+                }
+            }
+
+            // ============================================================
+            // GEOMETRIC SHAPE DEFINITIONS
+            // Each draw receives (x, y, color, scale)
+            // scale is a multiplier; base sizes are designed for scale=1
+            // ============================================================
+            const shapeDefs = {
+                circle: {
+                    label: 'Circle', emoji: '⚪', speechName: 'Circle',
+                    baseRadius: 55,
+                    draw: function(x, y, color, scale) {
+                        const r = 38 * scale;
+                        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                square: {
+                    label: 'Square', emoji: '🟨', speechName: 'Square',
+                    baseRadius: 65,
+                    draw: function(x, y, color, scale) {
+                        const s = 68 * scale;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(x - s/2, y - s/2, s, s);
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3;
+                        ctx.strokeRect(x - s/2, y - s/2, s, s);
+                    }
+                },
+                triangle: {
+                    label: 'Triangle', emoji: '🔺', speechName: 'Triangle',
+                    baseRadius: 65,
+                    draw: function(x, y, color, scale) {
+                        const s = 44 * scale;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - s);
+                        ctx.lineTo(x - s * 0.9, y + s * 0.8);
+                        ctx.lineTo(x + s * 0.9, y + s * 0.8);
+                        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                rectangle: {
+                    label: 'Rectangle', emoji: '▭', speechName: 'Rectangle',
+                    baseRadius: 70,
+                    draw: function(x, y, color, scale) {
+                        const w = 80 * scale, h = 50 * scale;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(x - w/2, y - h/2, w, h);
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3;
+                        ctx.strokeRect(x - w/2, y - h/2, w, h);
+                    }
+                },
+                oval: {
+                    label: 'Oval', emoji: '⬭', speechName: 'Oval',
+                    baseRadius: 65,
+                    draw: function(x, y, color, scale) {
+                        ctx.beginPath();
+                        ctx.ellipse(x, y, 48 * scale, 30 * scale, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                diamond: {
+                    label: 'Diamond', emoji: '🔷', speechName: 'Diamond',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const s = 45 * scale;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.75, y);
+                        ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.75, y);
+                        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                star: {
+                    label: 'Star', emoji: '⭐', speechName: 'Star',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const outerR = 42 * scale, innerR = 18 * scale, spikes = 5;
+                        let rot = Math.PI / 2 * 3; const step = Math.PI / spikes;
+                        ctx.beginPath();
+                        for (let i = 0; i < spikes; i++) {
+                            ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR);
+                            rot += step;
+                            ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR);
+                            rot += step;
+                        }
+                        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                heart: {
+                    label: 'Heart', emoji: '❤️', speechName: 'Heart',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const s = 28 * scale;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - s * 0.6);
+                        ctx.bezierCurveTo(x - s, y - s * 1.2, x - s * 1.6, y + s * 0.2, x, y + s * 1.2);
+                        ctx.bezierCurveTo(x + s * 1.6, y + s * 0.2, x + s, y - s * 1.2, x, y - s * 0.6);
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                pentagon: {
+                    label: 'Pentagon', emoji: '⬠', speechName: 'Pentagon',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const r = 42 * scale, sides = 5;
+                        ctx.beginPath();
+                        for (let i = 0; i < sides; i++) {
+                            const a = (i * 2 * Math.PI / sides) - Math.PI / 2;
+                            const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+                            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                hexagon: {
+                    label: 'Hexagon', emoji: '⬡', speechName: 'Hexagon',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const r = 42 * scale, sides = 6;
+                        ctx.beginPath();
+                        for (let i = 0; i < sides; i++) {
+                            const a = (i * 2 * Math.PI / sides) - Math.PI / 2;
+                            const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+                            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                octagon: {
+                    label: 'Octagon', emoji: '⯃', speechName: 'Octagon',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const r = 42 * scale, sides = 8;
+                        ctx.beginPath();
+                        for (let i = 0; i < sides; i++) {
+                            const a = (i * 2 * Math.PI / sides) - Math.PI / 2;
+                            const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+                            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                cross: {
+                    label: 'Cross', emoji: '➕', speechName: 'Cross',
+                    baseRadius: 70,
+                    draw: function(x, y, color, scale) {
+                        const arm = 50 * scale, thick = 20 * scale;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(x - thick/2, y - arm, thick, arm * 2);
+                        ctx.fillRect(x - arm, y - thick/2, arm * 2, thick);
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 2;
+                        ctx.strokeRect(x - thick/2, y - arm, thick, arm * 2);
+                        ctx.strokeRect(x - arm, y - thick/2, arm * 2, thick);
+                    }
+                },
+                trapezoid: {
+                    label: 'Trapezoid', emoji: '⏢', speechName: 'Trapezoid',
+                    baseRadius: 65,
+                    draw: function(x, y, color, scale) {
+                        const s = 30 * scale, b = 40 * scale;
+                        ctx.beginPath();
+                        ctx.moveTo(x - b, y + s);
+                        ctx.lineTo(x + b, y + s);
+                        ctx.lineTo(x + s * 0.83, y - s);
+                        ctx.lineTo(x - s * 0.83, y - s);
+                        ctx.closePath();
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                parallelogram: {
+                    label: 'Parallelogram', emoji: '▱', speechName: 'Parallelogram',
+                    baseRadius: 70,
+                    draw: function(x, y, color, scale) {
+                        const sx = 45 * scale, sy = 30 * scale;
+                        ctx.beginPath();
+                        ctx.moveTo(x - sx, y + sy);
+                        ctx.lineTo(x + sx * 0.44, y + sy);
+                        ctx.lineTo(x + sx, y - sy);
+                        ctx.lineTo(x - sx * 0.44, y - sy);
+                        ctx.closePath();
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                semicircle: {
+                    label: 'Semicircle', emoji: '◗', speechName: 'Semicircle',
+                    baseRadius: 60,
+                    draw: function(x, y, color, scale) {
+                        const r = 40 * scale;
+                        ctx.beginPath();
+                        ctx.arc(x, y + 10 * scale, r, Math.PI, 0);
+                        ctx.closePath();
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.strokeStyle = '#00000022'; ctx.lineWidth = 3; ctx.stroke();
+                    }
+                },
+                crescent: {
+                    label: 'Crescent', emoji: '🌙', speechName: 'Crescent',
+                    baseRadius: 55,
+                    draw: function(x, y, color, scale) {
+                        ctx.save();
+                        ctx.beginPath(); ctx.arc(x, y, 38 * scale, 0, Math.PI * 2);
+                        ctx.fillStyle = color; ctx.fill();
+                        ctx.globalCompositeOperation = 'destination-out';
+                        ctx.beginPath(); ctx.arc(x + 16 * scale, y - 10 * scale, 32 * scale, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            };
+
+            const itemIds = Object.keys(shapeDefs);
+
+            // ---------- Drawn Shapes ----------
+            let drawnShapes = [];   // { id, x, y, color, shapeKey, scale }
+            let nextShapeId = 0;
+            let currentShapeKey = 'circle';
+            let selectedShape = null;    // currently selected shape in move mode
+
+            let isDragging = false;
+            let isResizing = false;
+            let dragOffsetX = 0, dragOffsetY = 0;
+            let resizeStartScale = 1;
+            let resizeStartDistance = 0;
+
+            let interactionMode = 'draw'; // 'draw' or 'move'
+            let history = [];
+
+            // ---------- Coordinate Helper ----------
+            function getCanvasCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                let clientX, clientY;
+                if (e.touches) {
+                    if (e.touches.length === 0) return null;
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            }
+
+            // Calculate the resize handle position for a shape
+            function getResizeHandlePos(shape) {
+                const def = shapeDefs[shape.shapeKey];
+                // Use a radius based on the shape's baseRadius * scale + some padding
+                const r = def.baseRadius * shape.scale + 8;
+                // Place handle at bottom-right at 45 degrees
+                return {
+                    x: shape.x + r * 0.707,
+                    y: shape.y + r * 0.707,
+                    r: 10 // handle radius
+                };
+            }
+
+            function findShapeAt(px, py) {
+                for (let i = drawnShapes.length - 1; i >= 0; i--) {
+                    const s = drawnShapes[i];
+                    const def = shapeDefs[s.shapeKey];
+                    const hitRadius = def.baseRadius * s.scale + 10;
+                    if (Math.hypot(px - s.x, py - s.y) < hitRadius) {
+                        return s;
+                    }
+                }
+                return null;
+            }
+
+            function isOnResizeHandle(px, py, shape) {
+                if (!shape) return false;
+                const handle = getResizeHandlePos(shape);
+                return Math.hypot(px - handle.x, py - handle.y) < handle.r + 6;
+            }
+
+            // ---------- Render ----------
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#fef9ef';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw all shapes
+                drawnShapes.forEach(shape => {
+                    const def = shapeDefs[shape.shapeKey];
+                    if (def) def.draw(shape.x, shape.y, shape.color, shape.scale);
+                });
+
+                // Draw selection indicator if a shape is selected in move mode
+                if (interactionMode === 'move' && selectedShape) {
+                    const def = shapeDefs[selectedShape.shapeKey];
+                    const hitR = def.baseRadius * selectedShape.scale + 8;
+
+                    // Dashed selection ring
+                    ctx.save();
+                    ctx.strokeStyle = '#FF6B6B';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([8, 6]);
+                    ctx.beginPath();
+                    ctx.arc(selectedShape.x, selectedShape.y, hitR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Resize handle (a small circle at bottom-right)
+                    const handle = getResizeHandlePos(selectedShape);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(handle.x, handle.y, handle.r, 0, Math.PI * 2);
+                    ctx.fillStyle = isResizing ? '#FF6B6B' : '#FFD166';
+                    ctx.fill();
+                    ctx.strokeStyle = '#7a4f0e';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    // Arrow inside handle
+                    ctx.fillStyle = '#7a4f0e';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('⤡', handle.x, handle.y + 1);
+                    ctx.restore();
+                }
+            }
+
+            // ---------- Interaction ----------
+            function handlePointerDown(e) {
+                e.preventDefault();
+                initAudio();
+                const pos = getCanvasCoords(e);
+                if (!pos) return;
+
+                if (interactionMode === 'draw') {
+                    const def = shapeDefs[currentShapeKey];
+                    if (!def) return;
+                    const newShape = {
+                        id: nextShapeId++,
+                        x: pos.x,
+                        y: pos.y,
+                        color: getRandomColor(),
+                        shapeKey: currentShapeKey,
+                        scale: 1
+                    };
+                    drawnShapes.push(newShape);
+                    history.push({ type: 'add', shapeId: newShape.id });
+
+                    render();
+                    playPopSound();
+                    feedbackBubble.innerHTML = `${def.emoji} You drew a ${def.label}! Drag to move, use handle to resize. 🎉`;
+                    speakName(def.speechName);
+                } else {
+                    // Move mode
+                    // First, check if user tapped a resize handle of selected shape
+                    if (selectedShape && isOnResizeHandle(pos.x, pos.y, selectedShape)) {
+                        isResizing = true;
+                        resizeStartScale = selectedShape.scale;
+                        resizeStartDistance = Math.hypot(pos.x - selectedShape.x, pos.y - selectedShape.y);
+                        playPickSound();
+                        sizeHint.classList.add('visible');
+                        feedbackBubble.innerHTML = '🔍 Resizing! Drag the handle out to grow or in to shrink.';
+                        return;
+                    }
+
+                    // Check if tapped a shape
+                    const hit = findShapeAt(pos.x, pos.y);
+                    if (hit) {
+                        selectedShape = hit;
+                        // Bring to front
+                        drawnShapes = drawnShapes.filter(s => s.id !== hit.id);
+                        drawnShapes.push(hit);
+                        isDragging = true;
+                        dragOffsetX = pos.x - hit.x;
+                        dragOffsetY = pos.y - hit.y;
+                        playPickSound();
+                        const def = shapeDefs[hit.shapeKey];
+                        feedbackBubble.innerHTML = `✋ Selected ${def.label}! Drag to move or use handle to resize.`;
+                        speakName(def.speechName);
+                        render();
+                    } else {
+                        // Tap empty space: deselect
+                        selectedShape = null;
+                        feedbackBubble.innerHTML = '👆 Tap a shape to select it, then drag to move or resize!';
+                        render();
+                    }
+                }
+            }
+
+            function handlePointerMove(e) {
+                if (!isDragging && !isResizing) return;
+                e.preventDefault();
+                const pos = getCanvasCoords(e);
+                if (!pos) return;
+
+                if (isDragging && selectedShape) {
+                    selectedShape.x = pos.x - dragOffsetX;
+                    selectedShape.y = pos.y - dragOffsetY;
+                    render();
+                } else if (isResizing && selectedShape) {
+                    const currentDistance = Math.hypot(pos.x - selectedShape.x, pos.y - selectedShape.y);
+                    // Scale proportional to distance change
+                    let newScale = resizeStartScale * (currentDistance / resizeStartDistance);
+                    // Clamp
+                    newScale = Math.max(0.3, Math.min(3, newScale));
+                    selectedShape.scale = newScale;
+                    render();
+                }
+            }
+
+            function handlePointerUp(e) {
+                if (isDragging && selectedShape) {
+                    isDragging = false;
+                    const def = shapeDefs[selectedShape.shapeKey];
+                    feedbackBubble.innerHTML = `🎯 ${def.label} moved! Use the handle to resize it.`;
+                    render();
+                } else if (isResizing && selectedShape) {
+                    isResizing = false;
+                    sizeHint.classList.remove('visible');
+                    const def = shapeDefs[selectedShape.shapeKey];
+                    feedbackBubble.innerHTML = `🔍 ${def.label} resized! Great job!`;
+                    playResizeSound();
+                    speakName(def.speechName);
+                    render();
+                }
+            }
+
+            // ---------- Mode Toggle ----------
+            function setMode(mode) {
+                interactionMode = mode;
+                selectedShape = null;
+                isDragging = false;
+                isResizing = false;
+                if (mode === 'draw') {
+                    modeBadge.textContent = '✏️ Draw Mode';
+                    modeToggleBtn.textContent = '✏️ Draw Mode';
+                    modeToggleBtn.classList.remove('active-mode');
+                    feedbackBubble.innerHTML = '✏️ Draw mode: tap canvas to place a shape!';
+                } else {
+                    modeBadge.textContent = '✋ Move/Resize Mode';
+                    modeToggleBtn.textContent = '✋ Move/Resize Mode';
+                    modeToggleBtn.classList.add('active-mode');
+                    feedbackBubble.innerHTML = '✋ Move mode: tap a shape to select, drag to move, or drag the handle to resize!';
+                }
+                render();
+            }
+
+            modeToggleBtn.addEventListener('click', () => {
+                initAudio();
+                setMode(interactionMode === 'draw' ? 'move' : 'draw');
+                playToggleSound();
+            });
+
+            // ---------- Events ----------
+            canvas.addEventListener('mousedown', handlePointerDown);
+            canvas.addEventListener('mousemove', handlePointerMove);
+            canvas.addEventListener('mouseup', handlePointerUp);
+            canvas.addEventListener('mouseleave', handlePointerUp);
+
+            canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+            canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+            canvas.addEventListener('touchend', handlePointerUp);
+            canvas.addEventListener('touchcancel', handlePointerUp);
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) e.preventDefault();
+            }, { passive: false });
+
+            // ---------- Undo ----------
+            undoBtn.addEventListener('click', () => {
+                if (drawnShapes.length === 0) {
+                    feedbackBubble.innerHTML = '🤷 Nothing to undo!';
+                    return;
+                }
+                const last = drawnShapes.pop();
+                history.pop();
+                if (selectedShape && selectedShape.id === last.id) selectedShape = null;
+                render();
+                playClearSound();
+                const def = shapeDefs[last.shapeKey];
+                feedbackBubble.innerHTML = `↩️ Removed ${def.label}.`;
+            });
+
+            // ---------- Clear ----------
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                if (drawnShapes.length === 0) {
+                    feedbackBubble.innerHTML = '🧽 Canvas is already empty!';
+                    return;
+                }
+                drawnShapes = [];
+                history = [];
+                selectedShape = null;
+                render();
+                playClearSound();
+                feedbackBubble.innerHTML = '🧽 All clear! Pick a shape and draw again!';
+            });
+
+            // ---------- Sound Toggle ----------
+            soundToggleBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                updateSoundIndicator();
+                if (soundEnabled) {
+                    playToggleSound();
+                    feedbackBubble.innerHTML = '🔊 Sound is ON!';
+                } else {
+                    feedbackBubble.innerHTML = '🔇 Sound is OFF.';
+                }
+            });
+
+            // ---------- Build UI ----------
+            function buildUI() {
+                shapeButtonsContainer.innerHTML = '';
+                itemIds.forEach((key) => {
+                    const def = shapeDefs[key];
+                    const btn = document.createElement('button');
+                    btn.className = 'shape-btn';
+                    btn.id = 'btn-' + key;
+                    btn.title = def.label;
+                    btn.innerHTML = `${def.emoji} <span>${def.label}</span>`;
+                    btn.addEventListener('click', () => {
+                        currentShapeKey = key;
+                        initAudio();
+                        speakName(def.speechName);
+                        document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active-shape'));
+                        btn.classList.add('active-shape');
+                        if (interactionMode !== 'draw') setMode('draw');
+                        feedbackBubble.innerHTML = `${def.emoji} ${def.label} selected! Tap the canvas to draw.`;
+                    });
+                    shapeButtonsContainer.appendChild(btn);
+                });
+
+                learnBox.innerHTML = '';
+                itemIds.forEach(key => {
+                    const def = shapeDefs[key];
+                    const span = document.createElement('span');
+                    span.className = 'shape-word';
+                    span.innerHTML = `${def.emoji} ${def.label}`;
+                    learnBox.appendChild(span);
+                });
+
+                const defaultBtn = document.getElementById('btn-' + currentShapeKey);
+                if (defaultBtn) defaultBtn.classList.add('active-shape');
+            }
+
+            buildUI();
+            render();
+            updateSoundIndicator();
+            setMode('draw');
+
+            document.body.addEventListener('click', function once() {
+                initAudio();
+                document.body.removeEventListener('click', once);
+            }, { once: true });
+
+        })();
+    </script>
+</body>
+</html>
